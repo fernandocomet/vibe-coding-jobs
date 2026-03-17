@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vibe Coding Jobs at AI Companies</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #111;
+    background: #fff;
+  }
+
+  a { color: #111; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .header {
+    padding: 48px 24px 32px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .header h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 28px;
+    font-weight: normal;
+    letter-spacing: -0.3px;
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+
+  .header p {
+    font-size: 14px;
+    color: #666;
+    max-width: 560px;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+    border-top: 1px solid #e5e5e5;
+    border-bottom: 1px solid #e5e5e5;
+    flex-wrap: wrap;
+  }
+
+  .search-input {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    color: #111;
+    background: none;
+    border: none;
+    outline: none;
+    padding: 0;
+    width: 180px;
+  }
+  .search-input::placeholder { color: #aaa; }
+
+  .toggle-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #444;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .toggle-label input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 32px;
+    height: 18px;
+    background: #ddd;
+    border-radius: 9px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .toggle-label input[type="checkbox"]:checked { background: #111; }
+  .toggle-label input[type="checkbox"]::after {
+    content: '';
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: #fff;
+    border-radius: 50%;
+    top: 3px;
+    left: 3px;
+    transition: left 0.2s;
+  }
+  .toggle-label input[type="checkbox"]:checked::after { left: 17px; }
+
+  .count {
+    font-size: 13px;
+    color: #666;
+    margin-left: auto;
+  }
+
+  .table-wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    overflow-x: auto;
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  thead th {
+    text-align: left;
+    font-size: 12px;
+    font-weight: 500;
+    color: #999;
+    padding: 10px 24px;
+    border-bottom: 1px solid #e5e5e5;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  thead th:hover { color: #333; }
+  thead th .arrow { opacity: 0.4; font-size: 10px; margin-left: 2px; }
+
+  tbody tr {
+    border-bottom: 1px solid #f0f0f0;
+    transition: background 0.08s;
+  }
+  tbody tr:hover { background: #fafafa; }
+  tbody tr.hidden { display: none; }
+
+  tbody td {
+    padding: 11px 24px;
+    font-size: 13px;
+    vertical-align: middle;
+  }
+
+  .td-company { font-weight: 500; white-space: nowrap; color: #111; }
+  .td-role { color: #111; min-width: 240px; }
+  .td-location { color: #666; white-space: nowrap; }
+  .td-apply { text-align: right; white-space: nowrap; }
+  .td-apply a { color: #0070f3; font-size: 13px; }
+  .td-apply a:hover { text-decoration: underline; }
+
+  .loading {
+    padding: 48px 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+    font-size: 13px;
+    color: #999;
+  }
+
+  .footer {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 24px 48px;
+    font-size: 12px;
+    color: #999;
+    border-top: 1px solid #e5e5e5;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .footer a { color: #999; }
+  .footer a:hover { color: #333; text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Curated vibe coding &amp; AI roles</h1>
+  <p>Engineering, product, and AI-native positions at companies building with LLMs — for people who ship with Cursor, Claude, and vibes.</p>
+</div>
+
+<div class="controls">
+  <input class="search-input" type="text" id="search-input" placeholder="Search..." oninput="applyFilters()">
+  <label class="toggle-label">
+    <input type="checkbox" id="remote-toggle" onchange="applyFilters()">
+    Remote Only
+  </label>
+  <span class="count" id="count-label">Loading...</span>
+</div>
+
+<div id="loading" class="loading">Fetching jobs...</div>
+
+<div class="table-wrap" style="display:none" id="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th onclick="sortBy('company')">Company <span class="arrow">↑</span></th>
+      <th>Role</th>
+      <th>Location</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody id="tbody"></tbody>
+</table>
+</div>
+
+<div class="footer">
+  <span>Built by <a href="https://x.com/fernandocomet" target="_blank">@fernandocomet</a></span>
+  <span id="updated-label">Last updated: Mar 18, 2026</span>
+</div>
+
+<script>
+  let allJobs = [];
+
+  const REMOTE_KEYWORDS = ["remote", "anywhere", "worldwide", "distributed"];
+
+  function isRemote(location) {
+    return REMOTE_KEYWORDS.some(k => location.toLowerCase().includes(k));
+  }
+
+  function renderRows(jobs) {
+    const tbody = document.getElementById('tbody');
+    tbody.innerHTML = jobs.map(j => `
+      <tr data-company="${esc(j.company)}" data-remote="${isRemote(j.location)}">
+        <td class="td-company">${esc(j.company)}</td>
+        <td class="td-role">${esc(j.role)}</td>
+        <td class="td-location">${esc(j.location)}</td>
+        <td class="td-apply"><a href="${esc(j.url)}" target="_blank">Apply</a></td>
+      </tr>`).join('');
+  }
+
+  function esc(s) {
+    return String(s ?? '')
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function applyFilters() {
+    const remoteOnly = document.getElementById('remote-toggle').checked;
+    const query = document.getElementById('search-input').value.toLowerCase().trim();
+    const rows = document.querySelectorAll('tbody tr');
+    let visible = 0;
+    const companies = new Set();
+    rows.forEach(row => {
+      const remoteMatch = !remoteOnly || row.dataset.remote === 'true';
+      const searchMatch = !query || row.textContent.toLowerCase().includes(query);
+      const show = remoteMatch && searchMatch;
+      row.classList.toggle('hidden', !show);
+      if (show) { visible++; companies.add(row.dataset.company); }
+    });
+    document.getElementById('count-label').textContent =
+      `${visible} positions at ${companies.size} companies`;
+  }
+
+  function sortBy(col) {
+    const tbody = document.querySelector('tbody');
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+    rows.sort((a, b) => a.dataset[col].localeCompare(b.dataset[col]));
+    rows.forEach(r => tbody.appendChild(r));
+    applyFilters();
+  }
+
+  // Load jobs.json
+  fetch('jobs.json')
+    .then(r => r.json())
+    .then(data => {
+      allJobs = data.jobs || [];
+      renderRows(allJobs);
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('table-wrap').style.display = '';
+      if (data.updated_at) {
+        document.getElementById('updated-label').textContent = `Last updated: ${data.updated_at}`;
+      }
+      applyFilters();
+    })
+    .catch(() => {
+      document.getElementById('loading').textContent = 'Could not load jobs. Run scraper.py to generate jobs.json.';
+    });
+</script>
+</body>
+</html>
